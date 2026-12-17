@@ -23,7 +23,7 @@ def _get_client() -> genai.Client:
 
 
 @mcp.tool()
-def ask_gemini(prompt: str, model: str = "gemini-2.5-flash") -> str:
+def ask_gemini(prompt: str, model: str = "gemini-3.5-flash-lite") -> str:
     """Ask Gemini a question or send a prompt and return the response text."""
     client = _get_client()
     response = client.models.generate_content(
