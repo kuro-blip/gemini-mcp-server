@@ -3,8 +3,12 @@ from google import genai
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
+port = int(os.environ.get("PORT", "10000"))
+
 mcp = FastMCP(
     "Gemini",
+    host="0.0.0.0",
+    port=port,
     transport_security=TransportSecuritySettings(
         enable_dns_rebinding_protection=False,
     ),
