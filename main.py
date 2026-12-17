@@ -1,29 +1,33 @@
 import os
 from google import genai
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 
-# MCPサーバーの設定
-mcp = FastMCP("Gemini-MCP")
+mcp = FastMCP(
+    "Gemini",
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=False,
+    ),
+)
 
-# 環境変数からGeminiのAPIキーを読み込む
-API_KEY = os.environ.get("GEMINI_API_KEY")
+
+def _get_client() -> genai.Client:
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY environment variable is not set")
+    return genai.Client(api_key=api_key)
+
 
 @mcp.tool()
-def ask_gemini(prompt: str) -> str:
-    """Geminiに質問を投げて回答を受け取ります。"""
-    if not API_KEY:
-        return "エラー: GEMINI_API_KEY が設定されていません。"
-    
-    client = genai.Client(api_key=API_KEY)
+def ask_gemini(prompt: str, model: str = "gemini-2.5-flash") -> str:
+    """Ask Gemini a question or send a prompt and return the response text."""
+    client = _get_client()
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model=model,
         contents=prompt,
     )
-    return response.text
+    return response.text or ""
+
 
 if __name__ == "__main__":
-    import uvicorn
-    port = int(os.environ.get("PORT", 10000))
-    # Museから接続できるStreamable HTTP方式で起動
-    app = mcp.streamable_http_app()
-    uvicorn.run(app, host="0.0.0.0", port=port)
+    mcp.run(transport="streamable-http")
